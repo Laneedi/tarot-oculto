@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Tarot Oculto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3ede0; --bg2:#ece3d0; --surface:#fffaf0; --surface2:#f8f1df;
+    --ink:#221a33; --muted:#6b5f7a; --line:#ddd0b4;
+    --gold:#9a7b2d; --gold2:#b9974a; --accent:#3b2358; --accent-ink:#fff;
+    --card-back:#1d1430; --card-back2:#2a1c47;
+    --locked-bg:rgba(29,20,48,.06);
+    --shadow:0 18px 40px rgba(34,26,51,.14);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d0a16; --bg2:#120e20; --surface:#171126; --surface2:#1d1533;
+      --ink:#efe8d8; --muted:#a99bc0; --line:#322650;
+      --gold:#c9a86a; --gold2:#e0c07f; --accent:#c9a86a; --accent-ink:#171126;
+      --card-back:#1d1430; --card-back2:#2e1f52;
+      --locked-bg:rgba(201,168,106,.07);
+      --shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Jost",system-ui,sans-serif;font-size:17px;line-height:1.6}
+  h1,h2,h3,.display{font-family:"Cinzel",serif;letter-spacing:.02em;line-height:1.15;margin:0}
+  .serif{font-family:"Cormorant Garamond",serif}
+  a{color:var(--gold)}
+  button,[role="button"],select,input,textarea{font:inherit}
+  button{min-height:48px;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  /* HERO */
+  .hero{position:relative;overflow:hidden;background:#0d0a16;color:#efe8d8}
+  .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+  .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,10,22,.35) 0%,rgba(13,10,22,.82) 78%,#0d0a16 100%)}
+  .hero-inner{position:relative;padding:64px 0 56px;max-width:720px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(201,168,106,.55);color:#e0c07f;border-radius:999px;padding:7px 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  .hero h1{font-size:clamp(38px,7vw,64px);margin:20px 0 14px;color:#fff}
+  .hero h1 em{font-family:"Cormorant Garamond",serif;font-style:italic;text-transform:none;letter-spacing:0;color:#e0c07f}
+  .hero p.lead{font-size:19px;color:#d9d0e6;max-width:56ch;margin:0 0 26px}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;padding:13px 22px;font-weight:600;text-decoration:none;border:1px solid transparent;min-height:50px;font-size:16px;transition:transform .15s ease, opacity .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-gold{background:#c9a86a;color:#171126}
+  .btn-ghost{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.35)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px;color:#cbbfd9;font-size:14.5px}
+  .hero-meta span{display:inline-flex;gap:7px;align-items:center}
+  .dot{width:6px;height:6px;border-radius:50%;background:#c9a86a;display:inline-block}
+  /* SECTIONS */
+  section.block{padding:56px 0}
+  section.block.alt{background:var(--bg2)}
+  .sec-head{max-width:680px;margin-bottom:28px}
+  .sec-head .kicker{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px}
+  .sec-head h2{font-size:clamp(26px,4.5vw,36px)}
+  .sec-head p{color:var(--muted);margin:10px 0 0;font-size:17px}
+  /* TAROT CARD */
+  .tarot-scene{perspective:1200px}
+  .tarot-card{position:relative;width:100%;aspect-ratio: 5/8.6;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .tarot-card.flipped{transform:rotateY(180deg)}
+  .tarot-card.reversed-front .card-front-inner{transform:rotate(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden}
+  .face.back{background:radial-gradient(ellipse at 50% 38%, var(--card-back2), var(--card-back) 72%);border:1px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e0c07f;padding:14px;text-align:center}
+  .face.back .moon{font-size:52px;line-height:1}
+  .face.back .frame{position:absolute;inset:9px;border:1px solid rgba(201,168,106,.55);border-radius:9px;pointer-events:none}
+  .face.back small{letter-spacing:.22em;text-transform:uppercase;font-size:10.5px;color:#b7a6d6}
+  .face.front{transform:rotateY(180deg);background:var(--surface);border:1px solid var(--gold);box-shadow:var(--shadow)}
+  .card-front-inner{height:100%;display:flex;flex-direction:column;align-items:center;padding:16px 12px 14px;text-align:center;transition:transform .3s}
+  .card-num{font-family:"Cinzel",serif;font-size:13px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+  .card-symbol{font-size:56px;line-height:1.1;margin:10px 0 4px;color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .card-symbol{color:var(--gold2)} }
+  .card-name{font-family:"Cinzel",serif;font-weight:700;font-size:17px;line-height:1.25}
+  .card-kw{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:16.5px;color:var(--muted);margin-top:6px;line-height:1.35}
+  .rev-badge{margin-top:auto;font-size:11px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+  /* DAILY */
+  .daily-grid{display:grid;grid-template-columns:300px 1fr;gap:32px;align-items:start}
+  @media(max-width:760px){.daily-grid{grid-template-columns:1fr}.daily-grid .tarot-scene{max-width:280px;margin:0 auto;width:100%}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .panel h3{font-size:21px;margin-bottom:8px}
+  .panel p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .keywords{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:6px 13px;font-size:14px}
+  .advice{border-left:3px solid var(--gold);padding:4px 0 4px 16px;font-family:"Cormorant Garamond",serif;font-size:20px;font-style:italic}
+  /* SPREAD */
+  .themes{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .theme-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:11px 18px;font-weight:600;min-height:48px}
+  .theme-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .theme-btn[aria-pressed="true"]{background:var(--gold);color:#171126;border-color:var(--gold)} }
+  label.field{display:block;font-weight:600;margin-bottom:8px}
+  textarea.q{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:13px 14px;min-height:76px;resize:vertical}
+  textarea.q:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);border:none;width:100%}
+  @media (prefers-color-scheme: dark){ .btn-primary{background:var(--gold);color:#171126} }
+  .btn-outline{background:transparent;color:var(--ink);border:1.5px solid var(--line);width:100%}
+  .spread-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+  @media(max-width:680px){.spread-grid{grid-template-columns:1fr;max-width:300px;margin-left:auto;margin-right:auto}}
+  .pos-label{text-align:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
+  .reading-list{display:grid;gap:16px;margin-top:28px}
+  .reading-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+  .reading-item h3{font-size:19px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+  .reading-item h3 .pos{color:var(--gold);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-family:"Jost",sans-serif}
+  .locked-text{filter:blur(6px);user-select:none;pointer-events:none}
+  .lock-veil{position:absolute;inset:auto 0 0 0;top:52px;background:linear-gradient(180deg,transparent, var(--surface) 38%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px;text-align:center;gap:6px}
+  .price-row{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--surface2);border:1.5px dashed var(--gold);border-radius:var(--radius);padding:20px 22px;margin-top:20px}
+  .price-big{font-family:"Cinzel",serif;font-size:34px;font-weight:700}
+  .price-row .grow{flex:1;min-width:200px}
+  .hidden{display:none !important}
+  /* LIBRARY */
+  .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}
+  .lib-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 12px;text-align:center;width:100%;color:var(--ink);display:flex;flex-direction:column;gap:4px;align-items:center;min-height:150px;justify-content:center}
+  .lib-card:hover{border-color:var(--gold)}
+  .lib-card .s{font-size:34px;color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .lib-card .s{color:var(--gold2)} }
+  .lib-card .n{font-family:"Cinzel",serif;font-weight:700;font-size:14.5px;line-height:1.3}
+  .lib-card .r{font-size:12px;color:var(--muted);letter-spacing:.14em}
+  /* STEPS / FAQ */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:760px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .step .num{font-family:"Cinzel",serif;font-size:28px;color:var(--gold);font-weight:700}
+  .step h3{font-size:18px;margin:8px 0 6px}
+  .step p{margin:0;color:var(--muted)}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin-bottom:10px}
+  summary{font-weight:600;padding:12px 0;cursor:pointer;min-height:44px;display:flex;align-items:center}
+  details p{color:var(--muted);margin:0 0 14px}
+  /* MODAL */
+  .modal-back{position:fixed;inset:0;background:rgba(10,6,20,.72);display:flex;align-items:flex-end;justify-content:center;z-index:60;padding:0}
+  @media(min-width:640px){.modal-back{align-items:center;padding:20px}}
+  .modal{background:var(--surface);color:var(--ink);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:26px 24px 30px;box-shadow:var(--shadow)}
+  @media(min-width:640px){.modal{border-radius:22px}}
+  .modal h3{font-size:22px;margin-bottom:6px}
+  .qr{width:190px;height:190px;margin:16px auto;background:#fff;border-radius:12px;padding:12px;display:block}
+  .pix-code{display:flex;gap:8px}
+  .pix-code input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:11px;background:var(--surface2);color:var(--muted);font-size:13px;min-width:0}
+  .pix-code button{border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:0 16px;font-weight:600}
+  .demo-note{font-size:13.5px;background:var(--locked-bg);border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:var(--muted)}
+  .spinner{width:20px;height:20px;border-radius:50%;border:3px solid rgba(0,0,0,.2);border-top-color:currentColor;animation:spin .7s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important;scroll-behavior:auto !important} }
+  .shake{animation:shake .5s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-1deg)}75%{transform:translateX(6px) rotate(1deg)}}
+  footer{padding:36px 0 48px;border-top:1px solid var(--line)}
+  footer p{color:var(--muted);font-size:14.5px;max-width:75ch}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#221a33;color:#fff;padding:13px 20px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img class="hero-img" src="assets/hero.webp" alt="Mesa de tarot à luz de vela, com três cartas de verso roxo e dourado, lua crescente de metal, ervas secas e uma esfera de cristal" />
+  <div class="hero-shade"></div>
+  <div class="wrap hero-inner">
+    <span class="eyebrow">☽ Tarot Oculto ☾</span>
+    <h1>O que as cartas<br /><em>escondem de você?</em></h1>
+    <p class="lead">Tire suas cartas sozinho, na hora, sem esperar ninguém. Uma carta do dia grátis para começar — e a tiragem completa, com passado, presente e futuro, por apenas R$ 5,00.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-gold" href="#carta-do-dia">Revelar minha carta do dia</a>
+      <a class="btn btn-ghost" href="#tiragem">Fazer tiragem completa · R$ 5,00</a>
+    </div>
+    <div class="hero-meta">
+      <span><i class="dot"></i> Leitura imediata, direto na tela</span>
+      <span><i class="dot"></i> Sem cadastro</span>
+      <span><i class="dot"></i> Pix ou cartão</span>
+    </div>
+  </div>
+</header>
+
+<!-- CARTA DO DIA -->
+<section class="block" id="carta-do-dia">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Grátis · 1 por dia</div>
+      <h2>A Carta do Dia</h2>
+      <p>Uma carta sorteada para a energia de hoje, <span id="todayLabel"></span>. Toque para virar e leia o que ela reserva para o seu dia.</p>
+    </div>
+    <div class="daily-grid">
+      <div class="tarot-scene">
+        <div class="tarot-card" id="dailyCard" role="button" tabindex="0" aria-label="Virar a carta do dia">
+          <div class="face back"><span class="frame"></span><span class="moon">☽</span><small>Tarot Oculto</small><span style="font-size:20px">✦ ✦ ✦</span></div>
+          <div class="face front"><div class="card-front-inner" id="dailyFront"></div></div>
+        </div>
+        <button class="btn btn-primary" id="dailyBtn" style="margin-top:16px">Virar a carta</button>
+      </div>
+      <div class="panel" id="dailyPanel">
+        <h3>Sua carta ainda está virada…</h3>
+        <p class="muted">Respire, pense no seu dia e vire a carta. A interpretação aparece aqui — de graça, uma vez por dia.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIRAGEM COMPLETA -->
+<section class="block alt" id="tiragem">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Tiragem completa · R$ 5,00</div>
+      <h2>Três cartas, uma resposta</h2>
+      <p>Escolha o tema, concentre-se na sua pergunta e tire três cartas: de onde isso vem, onde você está e para onde vai. As três saem viradas para baixo, ocultas — os nomes, os significados e a interpretação completa só aparecem assim que o pagamento confirma.</p>
+    </div>
+
+    <div class="panel">
+      <div class="themes" role="group" aria-label="Tema da tiragem">
+        <button class="theme-btn" data-theme="amor" aria-pressed="true">♥ Amor</button>
+        <button class="theme-btn" data-theme="trabalho" aria-pressed="false">✦ Trabalho e dinheiro</button>
+        <button class="theme-btn" data-theme="decisao" aria-pressed="false">⚖ Uma decisão</button>
+        <button class="theme-btn" data-theme="espiritual" aria-pressed="false">☽ Vida e espiritualidade</button>
+      </div>
+      <label class="field" for="question">Sua pergunta (opcional)</label>
+      <textarea class="q" id="question" placeholder="Ex.: Essa pessoa sente algo por mim? Devo aceitar essa proposta? O que preciso enxergar agora?"></textarea>
+      <div style="height:14px"></div>
+      <button class="btn btn-primary" id="drawBtn">Embaralhar e tirar 3 cartas</button>
+      <p class="muted" style="margin:12px 0 0;font-size:14.5px">Pagamento simulado nesta versão de teste: nenhum valor é cobrado de verdade. Na versão no ar, o Pix confirma sozinho e libera a leitura na hora.</p>
+    </div>
+
+    <div id="spreadArea" class="hidden">
+      <div class="spread-grid" id="spreadGrid"></div>
+
+      <div class="reading-list" id="readingList"></div>
+
+      <div class="price-row" id="payRow">
+        <div class="grow">
+          <div class="muted" style="font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:600">Tiragem completa</div>
+          <div><span class="price-big">R$ 5,00</span> <span class="muted">· pagamento único, leitura na hora</span></div>
+          <div class="muted" style="font-size:14.5px">Inclui a revelação das 3 cartas, a interpretação de cada uma no seu tema, a síntese da tiragem e um conselho final.</div>
+        </div>
+        <button class="btn btn-gold" id="payBtn" style="background:var(--gold);color:#171126">Liberar leitura completa</button>
+      </div>
+
+      <div class="price-row hidden" id="paidRow" style="border-style:solid">
+        <div class="grow">
+          <div style="font-weight:700;font-size:18px">✓ Leitura liberada</div>
+          <div class="muted" style="font-size:14.5px">Sua síntese e seu conselho estão no fim das interpretações, logo abaixo.</div>
+        </div>
+        <button class="btn btn-outline" id="againBtn" style="width:auto;padding-left:20px;padding-right:20px">Nova tiragem</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Simples assim</div>
+      <h2>Como funciona</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">I</div><h3>Escolha e pergunte</h3><p>Selecione o tema — amor, trabalho, uma decisão ou vida espiritual — e, se quiser, escreva sua pergunta.</p></div>
+      <div class="step"><div class="num">II</div><h3>Tire as cartas</h3><p>O baralho embaralha e sorteia três cartas — passado, presente e futuro — que ficam viradas para baixo, ocultas.</p></div>
+      <div class="step"><div class="num">III</div><h3>Revele e leia</h3><p>Após o pagamento de R$ 5,00, as três cartas viram na tela e a interpretação completa abre, com síntese e conselho final.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BIBLIOTECA -->
+<section class="block alt" id="arcanos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Conheça o baralho</div>
+      <h2>Os 22 Arcanos Maiores</h2>
+      <p>São as cartas que aparecem nas tiragens do Tarot Oculto. Toque em uma para ver o significado resumido.</p>
+    </div>
+    <div class="lib-grid" id="libGrid"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block">
+  <div class="wrap" style="max-width:760px">
+    <div class="sec-head">
+      <div class="kicker">Dúvidas</div>
+      <h2>Perguntas frequentes</h2>
+    </div>
+    <details><summary>A tiragem é automática ou feita por uma pessoa?</summary><p>É automática: o site embaralha o baralho e interpreta as cartas a partir dos significados clássicos dos Arcanos Maiores, combinados com o tema que você escolheu. Por isso a leitura sai na hora, a qualquer momento do dia ou da noite.</p></details>
+    <details><summary>Posso tirar a carta do dia mais de uma vez?</summary><p>A carta do dia é uma só por dia — ela muda à meia-noite. Já a tiragem completa pode ser feita quando você quiser, sobre temas diferentes.</p></details>
+    <details><summary>Como pago a tiragem completa?</summary><p>Por Pix ou cartão, R$ 5,00. Assim que o pagamento confirma, a interpretação completa aparece na mesma tela, sem espera e sem precisar de cadastro. Nesta versão de teste o pagamento é simulado e nada é cobrado.</p></details>
+    <details><summary>E se sair uma carta “ruim”, como A Torre ou A Morte?</summary><p>No tarot, nenhuma carta é só ruim. A Morte fala de fins necessários e recomeços; A Torre, de verdades que libertam. Cartas invertidas também têm leitura própria — elas aparecem marcadas na tiragem.</p></details>
+    <details><summary>O tarot prevê o futuro com certeza?</summary><p>Não. O Tarot Oculto é uma ferramenta de autoconhecimento e entretenimento: as cartas mostram tendências, padrões e pontos de atenção — quem decide o caminho continua sendo você.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="color:var(--ink)">Tarot Oculto</strong> — tiragens automáticas para reflexão e autoconhecimento, com finalidade de entretenimento. As leituras não substituem orientação médica, psicológica, jurídica ou financeira, e nenhuma decisão importante deve ser tomada apenas com base nas cartas.</p>
+    <p>Feito para quem gosta de um mistério: concentre-se, pergunte e vire a carta. ☽</p>
+  </div>
+</footer>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-back hidden" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="ckTitle">
+  <div class="modal">
+    <h3 id="ckTitle">Liberar leitura completa</h3>
+    <p class="muted" style="margin:0 0 4px">Tiragem de 3 cartas · <span id="ckTheme">Amor</span></p>
+    <p style="margin:0"><span class="price-big" style="font-size:28px">R$ 5,00</span></p>
+    <p class="demo-note">Ambiente de demonstração: este pagamento é simulado. Na versão no ar, você pagaria com Pix ou cartão pelo Mercado Pago e a leitura liberaria automaticamente após a confirmação.</p>
+    <svg class="qr" viewBox="0 0 100 100" aria-label="QR code ilustrativo do Pix" role="img">
+      <rect width="100" height="100" fill="#fff"/>
+      <g fill="#171126">
+        <rect x="6" y="6" width="24" height="24"/><rect x="70" y="6" width="24" height="24"/><rect x="6" y="70" width="24" height="24"/>
+        <rect x="12" y="12" width="12" height="12" fill="#fff"/><rect x="76" y="12" width="12" height="12" fill="#fff"/><rect x="12" y="76" width="12" height="12" fill="#fff"/>
+        <rect x="15" y="15" width="6" height="6"/><rect x="79" y="15" width="6" height="6"/><rect x="15" y="79" width="6" height="6"/>
+        <rect x="40" y="8" width="6" height="6"/><rect x="52" y="14" width="6" height="6"/><rect x="42" y="24" width="6" height="6"/><rect x="58" y="28" width="6" height="6"/>
+        <rect x="8" y="42" width="6" height="6"/><rect x="20" y="50" width="6" height="6"/><rect x="34" y="42" width="6" height="6"/><rect x="46" y="50" width="6" height="6"/><rect x="62" y="42" width="6" height="6"/><rect x="76" y="50" width="6" height="6"/><rect x="88" y="40" width="6" height="6"/>
+        <rect x="42" y="66" width="6" height="6"/><rect x="56" y="72" width="6" height="6"/><rect x="70" y="66" width="6" height="6"/><rect x="84" y="76" width="6" height="6"/><rect x="48" y="84" width="6" height="6"/><rect x="64" y="88" width="6" height="6"/><rect x="82" y="88" width="6" height="6"/>
+        <rect x="44" y="44" width="12" height="12" fill="#9a7b2d"/>
+      </g>
+    </svg>
+    <label class="field" for="pixInput" style="font-size:14.5px">Pix copia e cola (ilustrativo)</label>
+    <div class="pix-code">
+      <input id="pixInput" readonly value="00020101021226880014br.gov.bcb.pix-tarot-oculto-demonstracao" />
+      <button id="copyPix" type="button">Copiar</button>
+    </div>
+    <div style="height:16px"></div>
+    <button class="btn btn-primary" id="confirmPay">Simular pagamento aprovado</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-outline" id="cancelPay">Voltar</button>
+  </div>
+</div>
+
+<!-- CARD DETAIL MODAL -->
+<div class="modal-back hidden" id="cardModal" role="dialog" aria-modal="true">
+  <div class="modal" id="cardModalBody"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var DECK = [
+ {num:"0", name:"O Louco", sym:"🜂", kw:["início","liberdade","salto de fé"], up:"Um começo leve e corajoso se abre. Há espaço para arriscar, sair da rotina e confiar mais na intuição do que no plano perfeito.", rev:"Impulsividade ou medo de dar o primeiro passo. Cuidado com decisões no impulso e promessas feitas sem pensar.", amor:"Clima de novidade e leveza: alguém pode surgir de forma inesperada, ou a relação pede menos controle e mais espontaneidade.", trab:"Boa hora para testar uma ideia nova, mudar de rota ou começar um projeto — mas leia os detalhes antes de assinar qualquer coisa.", cons:"Dê o passo, mas olhe onde pisa."},
+ {num:"I", name:"O Mago", sym:"✦", kw:["vontade","talento","ação"], up:"Você tem nas mãos tudo o que precisa. Talento, palavra e oportunidade se alinham — falta só agir com foco.", rev:"Energia dispersa ou alguém usando palavras bonitas para pouco resultado. Desconfie de promessas fáceis.", amor:"Atração e iniciativa em alta. Se quer algo, declare: a comunicação está a seu favor.", trab:"Excelente para apresentar ideias, vender, negociar e mostrar do que você é capaz.", cons:"Menos plano, mais primeiro movimento."},
+ {num:"II", name:"A Sacerdotisa", sym:"☽", kw:["intuição","mistério","silêncio"], up:"Nem tudo precisa ser dito ou resolvido agora. Sua intuição já sabe a resposta — o silêncio revela o que a pressa esconde.", rev:"Segredos, meias-verdades ou uma intuição sendo ignorada. Algo importante ainda não veio à tona.", amor:"Sentimentos profundos, mas pouco falados. Observe gestos e silêncios antes de concluir qualquer coisa.", trab:"Guarde seus planos até amadurecerem. Nem todo mundo precisa saber do seu próximo passo.", cons:"Ouça mais o que você sente do que o que te dizem."},
+ {num:"III", name:"A Imperatriz", sym:"♀", kw:["criação","abundância","cuidado"], up:"Fase fértil: ideias, projetos e relações crescem quando recebem cuidado e constância. Permita-se receber também.", rev:"Excesso de cuidado com os outros e pouco consigo, ou um projeto pedindo paciência para frutificar.", amor:"Carinho, desejo e vontade de construir. Relações tendem a ficar mais quentes e acolhedoras.", trab:"Criatividade em alta e bons frutos de algo que você vem cultivando. Continue regando.", cons:"Cuide do que cresce — inclusive de você."},
+ {num:"IV", name:"O Imperador", sym:"♜", kw:["estrutura","firmeza","limites"], up:"Hora de organizar, decidir e sustentar. Limites claros e rotina firme trazem a segurança que você busca.", rev:"Rigidez demais ou uma figura de autoridade pesando na situação. Firmeza não precisa virar teimosia.", amor:"A relação pede definição e segurança — ou alguém está controlando mais do que deveria.", trab:"Disciplina e planejamento pagam. Assuma a liderança do que é seu.", cons:"Estruture hoje o que você quer colher depois."},
+ {num:"V", name:"O Hierofante", sym:"⚷", kw:["tradição","valores","orientação"], up:"Conselhos de quem tem experiência valem ouro agora. Valores e compromissos dão direção ao caminho.", rev:"Questionar uma regra que não serve mais para você. Nem toda tradição merece ser mantida.", amor:"Relação séria, compromisso ou a influência da família e das expectativas dos outros no casal.", trab:"Mentoria, estudo formal ou seguir o método certo abre portas. Aprenda com quem já fez.", cons:"Honre seus valores, não os dos outros."},
+ {num:"VI", name:"Os Enamorados", sym:"♥", kw:["escolha","união","desejo"], up:"Uma escolha do coração se apresenta — e ela define os próximos capítulos. União e sintonia estão favorecidas.", rev:"Dúvida entre dois caminhos ou uma relação fora de sintonia. Escolher por medo de ficar só cobra caro depois.", amor:"A carta do amor por excelência: atração forte, conexão real ou uma decisão importante a dois.", trab:"Parceria promissora ou escolha entre duas propostas. Decida pelo que combina com seus valores.", cons:"Escolha com o coração, mas de olhos abertos."},
+ {num:"VII", name:"O Carro", sym:"➤", kw:["avanço","determinação","direção"], up:"Movimento e vitória para quem sabe onde quer chegar. Pegue as rédeas: o caminho anda quando você decide.", rev:"Pressa sem direção ou forças puxando para lados opostos. Reorganize antes de acelerar.", amor:"Alguém toma atitude ou a relação avança de fase. Viagens e mudanças a dois aparecem no horizonte.", trab:"Progresso, promoção ou mudança concreta. Seu esforço começa a aparecer.", cons:"Defina o destino e não solte as rédeas."},
+ {num:"VIII", name:"A Justiça", sym:"⚖", kw:["verdade","equilíbrio","consequência"], up:"A verdade organiza tudo. Decisões justas, contas acertadas e cada um colhendo o que plantou.", rev:"Algo fora de equilíbrio ou uma injustiça pedindo revisão. Leia as letras miúdas e assuma sua parte.", amor:"Hora de conversar com honestidade e equilibrar o que cada um dá e recebe na relação.", trab:"Contratos, documentos e questões legais pedem atenção total. Seja transparente.", cons:"Seja justo — começando com você."},
+ {num:"IX", name:"O Eremita", sym:"✧", kw:["recolhimento","busca","sabedoria"], up:"Um tempo sozinho traz a clareza que o barulho tirou. Respostas importantes moram dentro, não fora.", rev:"Isolamento em excesso ou fugir de uma conversa necessária. Recolher-se é bom; esconder-se, não.", amor:"Pausa para entender o que você realmente quer antes de se entregar — ou alguém se afastando para pensar.", trab:"Trabalho solitário e estudo rendem. Reavalie a rota antes do próximo investimento de energia.", cons:"Sua própria luz basta para o próximo passo."},
+ {num:"X", name:"A Roda da Fortuna", sym:"☸", kw:["ciclos","virada","destino"], up:"A roda gira a seu favor: uma virada inesperada muda o cenário. Aproveite a maré boa sem se acomodar.", rev:"Fase de baixa passageira ou resistência a uma mudança inevitável. O ciclo vira — prepare-se para ele.", amor:"Encontro inesperado ou uma reviravolta na relação. O que parecia parado volta a se mover.", trab:"Oportunidade repentina, sorte em negociações ou mudança de cenário. Esteja pronto para agarrar.", cons:"Nada é permanente — nem a fase ruim."},
+ {num:"XI", name:"A Força", sym:"∞", kw:["coragem","paciência","domínio"], up:"Força de verdade é calma: você domina a situação com paciência, presença e coração firme, sem precisar gritar.", rev:"Impaciência, insegurança ou emoções falando mais alto. Respire antes de reagir.", amor:"Desejo intenso com ternura. A conexão cresce quando há vulnerabilidade, não disputa de poder.", trab:"Persistência vence talento apressado. Segure firme no que importa.", cons:"Gentileza também é força."},
+ {num:"XII", name:"O Enforcado", sym:"◇", kw:["pausa","nova visão","entrega"], up:"Uma pausa forçada pode ser um presente: vista de outro ângulo, a situação muda de sentido. Nem tudo se resolve lutando.", rev:"Sacrifício que já passou do ponto ou espera que virou desculpa. Está na hora de se soltar.", amor:"Relação em compasso de espera. Em vez de cobrar, pergunte o que esse tempo quer te ensinar.", trab:"Projeto pausado ou pagamento atrasado. Use a espera para rever a estratégia.", cons:"Mudar o olhar muda a resposta."},
+ {num:"XIII", name:"A Morte", sym:"☾", kw:["fim de ciclo","renascimento","desapego"], up:"Um ciclo se encerra para outro nascer. Não é castigo: é limpeza. O que vai embora abre espaço para o que importa.", rev:"Resistência a um fim que já aconteceu por dentro. Segurar o que acabou só prolonga o peso.", amor:"Fim de uma fase — ou da relação, ou do jeito antigo de se relacionar. Algo novo só nasce se o velho for liberado.", trab:"Encerrar um projeto, sair de um emprego ou mudar de área. O recomeço vem logo depois da coragem.", cons:"Solte. O novo já está a caminho."},
+ {num:"XIV", name:"A Temperança", sym:"♒", kw:["equilíbrio","cura","moderação"], up:"O caminho do meio funciona: mistura, paciência e ajuste fino curam o que os extremos estragaram.", rev:"Desequilíbrio, excesso ou impaciência com processos lentos. Um lado da vida está pedindo mais atenção.", amor:"Relação que se cura com diálogo calmo e concessões dos dois lados. Sem pressa, com presença.", trab:"Negociações equilibradas e ritmo sustentável. Evite o tudo-ou-nada.", cons:"Um pouco de cada vez, sempre."},
+ {num:"XV", name:"O Diabo", sym:"♱", kw:["apego","tentação","sombra"], up:"Um apego, vício ou desejo está comandando mais do que deveria. Encarar a sombra é o primeiro passo para se libertar dela.", rev:"Você está se soltando de algo que te prendia. Continue: a liberdade está mais perto do que parece.", amor:"Atração intensa, química forte — mas cuidado com ciúme, dependência ou jogos de poder.", trab:"Dinheiro fácil, proposta tentadora ou ambiente tóxico. Pergunte qual é o preço escondido.", cons:"O que te prende também pode te soltar: a chave é sua."},
+ {num:"XVI", name:"A Torre", sym:"⚡", kw:["ruptura","verdade","libertação"], up:"Algo construído sobre base frágil desmorona — para libertar, não para punir. A verdade que vem à tona limpa o caminho.", rev:"Você já sente a rachadura e adia o inevitável. Quanto antes encarar, menor o estrago.", amor:"Revelação, briga que expõe tudo ou fim repentino de uma ilusão. Dói, mas esclarece.", trab:"Mudança brusca de planos, corte ou verdade sobre uma situação. Reconstrua sobre base honesta.", cons:"Deixe cair o que já estava caindo."},
+ {num:"XVII", name:"A Estrela", sym:"★", kw:["esperança","cura","inspiração"], up:"Depois da tempestade, céu aberto. Esperança, cura e um desejo antigo voltando a parecer possível.", rev:"Fé abalada ou sensação de estar longe do que sonha. Reconecte-se com o que te inspira, aos poucos.", amor:"Conexão leve, sincera e com futuro. Alguém pode aparecer com energia de recomeço.", trab:"Reconhecimento e boas perspectivas. Mostre seu trabalho: ele pode inspirar mais gente do que imagina.", cons:"Volte a acreditar — devagar também é caminho."},
+ {num:"XVIII", name:"A Lua", sym:"☾", kw:["sonhos","ilusão","inconsciente"], up:"Nem tudo está claro — e tudo bem por agora. Sonhos, sinais e intuição falam alto; fatos, nem tanto. Não decida no escuro.", rev:"Uma confusão começa a se dissipar ou um medo se revela menor do que parecia. A verdade emerge aos poucos.", amor:"Insegurança, ciúme ou algo não dito rondando a relação. Converse antes de imaginar o pior.", trab:"Evite assinar ou decidir com informações incompletas. Espere a névoa baixar.", cons:"Atravesse a noite sem pressa de amanhecer."},
+ {num:"XIX", name:"O Sol", sym:"☀", kw:["alegria","clareza","sucesso"], up:"Clareza, alegria e energia de sobra. As coisas se mostram como são — e são melhores do que você temia.", rev:"Otimismo abalado por um atraso ou detalhe. O sol continua lá: ajuste a rota, não o sonho.", amor:"Felicidade, leveza e verdade na relação. Fase excelente para celebrar e planejar juntos.", trab:"Sucesso, reconhecimento e resultados visíveis. Sua melhor carta para fechar negócios.", cons:"Permita-se brilhar sem pedir desculpa."},
+ {num:"XX", name:"O Julgamento", sym:"♆", kw:["despertar","chamado","renovação"], up:"Um chamado interno fica impossível de ignorar. É hora de avaliar o passado com honestidade e renascer para uma fase nova.", rev:"Autocrítica em excesso ou medo de responder ao chamado. Perdoe o que passou e siga.", amor:"Reencontro, conversa definitiva ou a chance de recomeçar uma história em novas bases.", trab:"Uma oportunidade antiga retorna, ou sua experiência finalmente é reconhecida. Atenda ao chamado.", cons:"O passado ensina; não comanda."},
+ {num:"XXI", name:"O Mundo", sym:"◎", kw:["conclusão","plenitude","realização"], up:"Ciclo completo: realização, integração e a sensação rara de estar no lugar certo. Celebre antes de começar o próximo.", rev:"Quase lá: falta um último passo, uma conversa ou um fechamento para o ciclo se completar.", amor:"Relação madura e completa, ou a sensação de finalmente encontrar seu lugar ao lado de alguém.", trab:"Conclusão com sucesso, reconhecimento ou oportunidade ligada a viagens e ao exterior.", cons:"Você chegou. Agora, celebre — e recomece maior."}
+];
+
+var POSITIONS = ["O que ficou para trás","Onde você está agora","O que vem a seguir"];
+var THEMES = { amor:"Amor", trabalho:"Trabalho e dinheiro", decisao:"Uma decisão", espiritual:"Vida e espiritualidade" };
+var currentTheme = "amor";
+var currentSpread = null;
+var paid = false;
+
+function $(id){ return document.getElementById(id); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},2600); }
+function frontHTML(card, reversed){
+  return '<div class="card-num">'+card.num+'</div><div class="card-symbol">'+card.sym+'</div><div class="card-name">'+card.name+'</div><div class="card-kw">'+card.kw.join(" · ")+'</div>'+(reversed?'<div class="rev-badge">Invertida</div>':'<div class="rev-badge">Posição natural</div>');
+}
+function themedText(card, reversed){
+  var base = reversed ? card.rev : card.up;
+  var extra = (currentTheme==="amor") ? card.amor : (currentTheme==="trabalho" ? card.trab : base);
+  return { base: base, extra: extra };
+}
+
+/* ---- Carta do dia ---- */
+(function(){
+  var now = new Date();
+  var opts = { weekday:"long", day:"numeric", month:"long" };
+  $("todayLabel").textContent = "— " + now.toLocaleDateString("pt-BR", opts);
+  var seed = now.getFullYear()*10000 + (now.getMonth()+1)*100 + now.getDate();
+  var idx = (seed * 2654435761) % 22; if(idx<0) idx+=22;
+  var card = DECK[Math.floor(idx)];
+  var reversed = (seed % 5 === 0);
+  var flipped = false;
+  $("dailyFront").innerHTML = frontHTML(card, reversed);
+  if(reversed) $("dailyCard").classList.add("reversed-front");
+  function flip(){
+    if(flipped) return; flipped = true;
+    $("dailyCard").classList.add("flipped");
+    $("dailyBtn").textContent = "Carta revelada ✓";
+    $("dailyBtn").disabled = true; $("dailyBtn").style.opacity = .6;
+    var txt = reversed ? card.rev : card.up;
+    $("dailyPanel").innerHTML =
+      '<h3>'+card.name+(reversed?' <span class="muted" style="font-size:15px">(invertida)</span>':'')+'</h3>'+
+      '<div class="keywords">'+card.kw.map(function(k){return '<span class="chip">'+k+'</span>';}).join("")+'</div>'+
+      '<p>'+txt+'</p>'+
+      '<p class="advice">“'+card.cons+'”</p>'+
+      '<p class="muted" style="margin-top:14px;font-size:14.5px">Quer ir além da carta do dia? A <a href="#tiragem">tiragem completa de 3 cartas</a> mostra passado, presente e futuro por R$ 5,00.</p>';
+  }
+  $("dailyBtn").addEventListener("click", flip);
+  $("dailyCard").addEventListener("click", flip);
+  $("dailyCard").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); flip(); } });
+})();
+
+/* ---- Temas ---- */
+document.querySelectorAll(".theme-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".theme-btn").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    b.setAttribute("aria-pressed","true");
+    currentTheme = b.getAttribute("data-theme");
+    if(currentSpread && !paid){ renderReading(); }
+    else if(currentSpread && paid){ renderReading(); }
+  });
+});
+
+/* ---- Tiragem ---- */
+function drawSpread(){
+  var pool = DECK.slice();
+  var picked = [];
+  for(var i=0;i<3;i++){
+    var j = Math.floor(Math.random()*pool.length);
+    picked.push({ card: pool.splice(j,1)[0], reversed: Math.random() < 0.22 });
+  }
+  return picked;
+}
+function renderSpreadCards(){
+  var g = $("spreadGrid"); g.innerHTML = "";
+  currentSpread.forEach(function(item, i){
+    var col = document.createElement("div");
+    col.innerHTML = '<div class="pos-label">'+POSITIONS[i]+'</div>';
+    var scene = document.createElement("div"); scene.className = "tarot-scene";
+    var c = document.createElement("div"); c.className = "tarot-card" + (item.reversed ? " reversed-front" : "");
+    c.innerHTML = '<div class="face back"><span class="frame"></span><span class="moon">☽</span><small>Tarot Oculto</small><span style="font-size:18px">✦ ✦ ✦</span></div><div class="face front"><div class="card-front-inner">'+frontHTML(item.card, item.reversed)+'</div></div>';
+    scene.appendChild(c); col.appendChild(scene);
+    if(!paid){
+      var cap = document.createElement("div");
+      cap.className = "hidden-caption";
+      cap.style.cssText = "text-align:center;margin-top:10px;font-size:13.5px;color:var(--muted)";
+      cap.innerHTML = "◈ Carta oculta — libere a leitura para revelar";
+      col.appendChild(cap);
+    }
+    g.appendChild(col);
+    if(paid){ setTimeout(function(el){ el.classList.add("flipped"); }, 350 + i*450, c); }
+  });
+}
+function revealSpreadCards(){
+  document.querySelectorAll("#spreadGrid .tarot-card").forEach(function(c, i){
+    setTimeout(function(){ c.classList.add("flipped"); }, 200 + i*450);
+  });
+  document.querySelectorAll("#spreadGrid .hidden-caption").forEach(function(cap){ cap.remove(); });
+}
+function renderReading(){
+  var list = $("readingList"); list.innerHTML = "";
+  currentSpread.forEach(function(item, i){
+    var t = themedText(item.card, item.reversed);
+    var div = document.createElement("div"); div.className = "reading-item";
+    var body = '<p>'+t.base+'</p>' + (t.extra !== t.base ? '<p><strong>No seu tema ('+THEMES[currentTheme].toLowerCase()+'):</strong> '+t.extra+'</p>' : '');
+    if(paid){
+      div.innerHTML = '<h3><span class="pos">'+POSITIONS[i]+'</span> '+item.card.name+(item.reversed?' (invertida)':'')+'</h3>' + body;
+    } else {
+      var placeholder = "Esta carta guarda um recado importante sobre a sua pergunta. O que ela revela — e como ela se liga às outras duas — aparece aqui assim que a leitura é liberada.";
+      div.innerHTML = '<h3><span class="pos">'+POSITIONS[i]+'</span> Carta oculta</h3><div style="position:relative"><p class="locked-text">'+placeholder+' '+placeholder+'</p><div class="lock-veil" style="top:0"><span style="font-size:22px">◈</span><strong>Libere a leitura para revelar esta carta</strong></div></div>';
+    }
+    list.appendChild(div);
+  });
+  if(paid){
+    var names = currentSpread.map(function(s){ return s.card.name; }).join(", ");
+    var syn = document.createElement("div"); syn.className = "reading-item"; syn.style.borderColor = "var(--gold)";
+    syn.innerHTML = '<h3><span class="pos">Síntese</span> O fio que liga as três cartas</h3>'+
+      '<p>Sua tiragem — '+names+' — conta uma história de movimento: o que ficou para trás ('+currentSpread[0].card.name+') criou exatamente o terreno onde você pisa agora ('+currentSpread[1].card.name+'), e é desse ponto, sem pular etapas, que se abre o próximo capítulo ('+currentSpread[2].card.name+'). No tema '+THEMES[currentTheme].toLowerCase()+', a mensagem central é não forçar o futuro nem relutar com o passado: a carta do presente é a sua alavanca.</p>'+
+      '<p class="advice">Conselho das cartas: “'+currentSpread[1].card.cons+'”</p>'+
+      '<p class="muted" style="font-size:14.5px">Guarde esta página aberta enquanto reflete — ao fazer uma nova tiragem, esta leitura é substituída.</p>';
+    list.appendChild(syn);
+  }
+  $("payRow").classList.toggle("hidden", paid);
+  $("paidRow").classList.toggle("hidden", !paid);
+}
+$("drawBtn").addEventListener("click", function(){
+  paid = false;
+  currentSpread = drawSpread();
+  $("spreadArea").classList.remove("hidden");
+  var grid = $("spreadGrid"); grid.classList.remove("shake"); void grid.offsetWidth; grid.classList.add("shake");
+  renderSpreadCards();
+  renderReading();
+  setTimeout(function(){ $("spreadArea").scrollIntoView({ behavior:"smooth", block:"start" }); }, 120);
+  toast("Cartas tiradas para: " + THEMES[currentTheme]);
+});
+$("againBtn").addEventListener("click", function(){
+  document.getElementById("tiragem").scrollIntoView({ behavior:"smooth" });
+  $("drawBtn").click();
+});
+
+/* ---- Checkout (simulado) ---- */
+$("payBtn").addEventListener("click", function(){
+  $("ckTheme").textContent = THEMES[currentTheme];
+  $("checkoutModal").classList.remove("hidden");
+});
+$("cancelPay").addEventListener("click", function(){ $("checkoutModal").classList.add("hidden"); });
+$("checkoutModal").addEventListener("click", function(e){ if(e.target === this) this.classList.add("hidden"); });
+$("copyPix").addEventListener("click", function(){
+  var inp = $("pixInput"); inp.select();
+  if(navigator.clipboard){ navigator.clipboard.writeText(inp.value).then(function(){ toast("Código Pix copiado"); }); }
+  else { document.execCommand("copy"); toast("Código Pix copiado"); }
+});
+$("confirmPay").addEventListener("click", function(){
+  var btn = this;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Confirmando pagamento…';
+  setTimeout(function(){
+    paid = true;
+    $("checkoutModal").classList.add("hidden");
+    btn.disabled = false; btn.textContent = "Simular pagamento aprovado";
+    revealSpreadCards();
+    renderReading();
+    toast("Pagamento confirmado — leitura liberada ✓");
+    setTimeout(function(){ $("readingList").scrollIntoView({ behavior:"smooth", block:"start" }); }, 150);
+  }, 1800);
+});
+
+/* ---- Biblioteca ---- */
+(function(){
+  var g = $("libGrid");
+  DECK.forEach(function(card){
+    var b = document.createElement("button"); b.className = "lib-card";
+    b.innerHTML = '<span class="r">'+card.num+'</span><span class="s">'+card.sym+'</span><span class="n">'+card.name+'</span>';
+    b.addEventListener("click", function(){
+      $("cardModalBody").innerHTML =
+        '<div style="text-align:center"><div class="card-num" style="font-family:Cinzel,serif;letter-spacing:.18em;color:var(--gold);font-weight:700">'+card.num+'</div>'+
+        '<div style="font-size:52px;margin:8px 0">'+card.sym+'</div>'+
+        '<h3>'+card.name+'</h3>'+
+        '<div class="keywords" style="justify-content:center">'+card.kw.map(function(k){return '<span class="chip">'+k+'</span>';}).join("")+'</div></div>'+
+        '<p><strong>Na posição natural:</strong> '+card.up+'</p>'+
+        '<p><strong>Invertida:</strong> '+card.rev+'</p>'+
+        '<p class="advice">“'+card.cons+'”</p>'+
+        '<div style="height:14px"></div><button class="btn btn-outline" onclick="document.getElementById(\'cardModal\').classList.add(\'hidden\')">Fechar</button>';
+      $("cardModal").classList.remove("hidden");
+    });
+    g.appendChild(b);
+  });
+  $("cardModal").addEventListener("click", function(e){ if(e.target === this) this.classList.add("hidden"); });
+})();
+</script>
+</body>
+</html>
